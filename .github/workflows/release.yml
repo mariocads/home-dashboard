@@ -42,7 +42,7 @@ jobs:
       # Erst lokal bauen und scannen (amd64; arm64 hat dieselben Alpine- und npm-Pakete),
       # nur ein sauberes Image wird gepusht.
       - name: Build (lokal)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
@@ -57,7 +57,7 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
       - name: Push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: apps/${{ matrix.app }}/Dockerfile
