@@ -111,7 +111,7 @@
 
     <p class="muted small">
       Nur lesend über den Benutzer des Dashboards. Werte werden bei jeder Änderung gespeichert, Wetterwerte
-      höchstens alle 5 Minuten.
+      höchstens alle 15 Minuten.
     </p>
   {/if}
 </div>

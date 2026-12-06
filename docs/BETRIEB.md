@@ -156,7 +156,7 @@ Ein Quartal, das nicht eingereicht wird, lässt sich **überspringen**. Die vers
 
 ### Haus: Loxone Miniserver
 
-Der Collector hält eine dauerhafte WebSocket-Verbindung zum Miniserver (Gen 2) und meldet sich mit einem eigenen Benutzer als App an. Er liest nur und schaltet nichts. Gespeichert werden Beschattung (Position, Lamellen, Automatik), Fenster, Tür- und Fensterkontakte, Lichter (an/aus) und Info-Bausteine wie die Wetterstation. Zustände speichert er bei jeder Änderung, analoge Werte höchstens alle 5 Minuten und unveränderte Werte einmal täglich. Das Passwort steht nur in der `.env`. Den Token hält der Collector im Speicher und löscht ihn beim Beenden am Miniserver.
+Der Collector hält eine dauerhafte WebSocket-Verbindung zum Miniserver (Gen 2) und meldet sich mit einem eigenen Benutzer als App an. Er liest nur und schaltet nichts. Gespeichert werden Beschattung (Position, Lamellen, Automatik), Fenster, Tür- und Fensterkontakte, Lichter (an/aus) und Info-Bausteine wie die Wetterstation. Zustände speichert er bei jeder Änderung, Werte der Wetterstation und anderer Info-Bausteine höchstens alle 15 Minuten und unveränderte Werte einmal täglich. Das Passwort steht nur in der `.env`. Den Token hält der Collector im Speicher und löscht ihn beim Beenden am Miniserver.
 
 1. In Loxone Config mit dem Miniserver verbinden und das Programm **Aus dem Miniserver laden**.
 2. **Benutzerverwaltung:** eine eigene Gruppe mit nur dem Recht **Webseite/Apps** anlegen (kein Config, kein FTP, kein Admin) und darin den Benutzer `dashboard` mit eigenem Passwort.

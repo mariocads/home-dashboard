@@ -117,7 +117,7 @@ describe('Ansicht Haus', () => {
     expect([view.lightsOn, view.lights]).toEqual([1, 1]);
     const points = view.temperatures[0]!.points;
     expect(points[0]!.v).toBe(-2);
-    expect(points[2]!.v).toBe(-3.6);
+    expect(points[1]!.v).toBe(-3.6);
     expect(points.at(-1)!.v).toBeNull();
 
     expect(await loadHouseTile(h.db, now)).toEqual({

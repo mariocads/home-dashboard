@@ -173,7 +173,7 @@ describe('Loxone-Adapter', () => {
     expect(lines.join('\n')).not.toContain('geheim');
   });
 
-  it('speichert Änderungen sofort, analoge Werte höchstens alle 5 Minuten', async () => {
+  it('speichert Änderungen sofort, analoge Werte höchstens alle 15 Minuten', async () => {
     const fake = fakeLoxone();
     const adapter = createLoxoneAdapter({ ...base, connect: fake.connect });
     await adapter.start({ db: h.db, log });
@@ -202,8 +202,8 @@ describe('Loxone-Adapter', () => {
       expect((await latestReading(h.db, `loxone-${u(10)}`, Q.positionPct))?.value).toBe(60),
     );
 
-    // Nach 5 Minuten trägt der Takt den gedrosselten Wert nach
-    clock += 5 * 60_000;
+    // Nach 15 Minuten trägt der Takt den gedrosselten Wert nach
+    clock += 15 * 60_000;
     await vi.waitFor(async () =>
       expect((await latestReading(h.db, `loxone-${u(30)}`, Q.value))?.value).toBe(-3.2),
     );

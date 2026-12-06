@@ -22,7 +22,7 @@ import { type DeviceStatus, getLoxoneStatus } from './live.ts';
 const PREFIX = 'loxone-';
 /** Der Adapter speichert unveränderte Werte täglich neu; drei Tage reichen sicher. */
 const LATEST_WINDOW_MS = 3 * 86_400_000;
-const STEP_MS = 5 * 60_000;
+const STEP_MS = 15 * 60_000;
 
 export interface HouseItem {
   slug: string;

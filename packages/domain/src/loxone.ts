@@ -42,8 +42,8 @@ export const LOXONE_QUANTITY = {
   active: 'active',
 } as const;
 
-/** Analoge Werte höchstens alle fünf Minuten speichern (Helligkeit ändert sich laufend). */
-export const LOXONE_ANALOG_INTERVAL_MS = 5 * 60_000;
+/** Analoge Werte höchstens alle 15 Minuten speichern (Helligkeit ändert sich laufend; genauer ist nicht nötig). */
+export const LOXONE_ANALOG_INTERVAL_MS = 15 * 60_000;
 
 export type LoxoneStateValue = number | string;
 export type LoxoneStateLookup = (uuid: string) => LoxoneStateValue | undefined;
