@@ -20,6 +20,7 @@ import {
   getIsgInterval,
   getIsgStatus,
   getLivePower,
+  getLoxoneStatus,
 } from './live.ts';
 
 describe('Live-Leistung', () => {
@@ -156,6 +157,41 @@ describe('Zustand der Wallbox (go-e)', () => {
       state: 'online',
       target: 'http://wallbox.test/api/status',
     });
+    await h.close();
+  });
+});
+
+describe('Zustand der Loxone', () => {
+  const t = new Date('2026-12-06T10:00:00Z');
+
+  it('Ursachen in Worten', () => {
+    expect(describeDeviceError('loxone', 'LoxoneError: Benutzer oder Passwort falsch (401)')).toMatch(
+      /LOXONE_PASS/,
+    );
+    expect(describeDeviceError('loxone', 'LoxoneError: Miniserver sperrt nach Fehlversuchen (4003)')).toMatch(
+      /gesperrt/,
+    );
+    expect(describeDeviceError('loxone', 'LoxoneError: Keine Berechtigung (403)')).toMatch(/Webseite\/Apps/);
+    expect(describeDeviceError('loxone', 'LoxoneError: Miniserver nicht erreichbar (TimeoutError)')).toMatch(
+      /LOXONE_HOST/,
+    );
+    expect(describeDeviceError('loxone', 'LoxoneError: Verbindung getrennt (1006)')).toMatch(
+      /Miniserver antwortet nicht/,
+    );
+  });
+
+  it('eigener Zustand', async () => {
+    const h = createDb('pglite://memory');
+    await runMigrations(h);
+    expect((await getLoxoneStatus(h.db, t)).state).toBe('waiting');
+    await saveAdapterStatus(
+      h.db,
+      { name: 'loxone', target: '192.0.2.10', lastSuccessAt: t, lastError: null },
+      t,
+    );
+    expect(await getLoxoneStatus(h.db, t)).toMatchObject({ state: 'online', target: '192.0.2.10' });
+    // Takt 60 s: nach 3 × 60 s + 30 s ohne Meldung steht der Collector
+    expect((await getLoxoneStatus(h.db, new Date(t.getTime() + 211_000))).state).toBe('collector');
     await h.close();
   });
 });

@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { bucketAverage, counterIncrease, workRatio } from './heatpump.ts';
+import { bucketAverage, stepSeries, counterIncrease, workRatio } from './heatpump.ts';
 
 const at = (min: number) => new Date(Date.UTC(2026, 10, 20, 0, min));
 
@@ -66,5 +66,29 @@ describe('workRatio', () => {
     expect(workRatio(9, 2)).toBeNull();
     expect(workRatio(null, 10)).toBeNull();
     expect(workRatio(9, 2, 1)).toBe(4.5);
+  });
+});
+
+describe('stepSeries', () => {
+  const at = (min: number) => new Date(Date.UTC(2026, 11, 6, 0, min));
+  it('zieht den letzten Wert weiter, ab until null', () => {
+    const pts = stepSeries(
+      [
+        { ts: at(12), value: 2 },
+        { ts: at(5), value: 1 },
+      ],
+      { ts: at(-60), value: 0 },
+      at(0),
+      at(25),
+      5 * 60_000,
+      at(20),
+    );
+    expect(pts.map((p) => p.v)).toEqual([0, 1, 1, 2, null]);
+  });
+  it('ohne Wert davor: null bis zum ersten Wert', () => {
+    expect(stepSeries([{ ts: at(5), value: 3 }], null, at(0), at(10), 5 * 60_000).map((p) => p.v)).toEqual([
+      null,
+      3,
+    ]);
   });
 });

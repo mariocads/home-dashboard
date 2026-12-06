@@ -38,7 +38,14 @@ export {
   parseGoeStatus,
   WALLBOX_METER,
 } from './goe.ts';
-export { bucketAverage, counterIncrease, type LinePoint, type TimedValue, workRatio } from './heatpump.ts';
+export {
+  bucketAverage,
+  counterIncrease,
+  type LinePoint,
+  stepSeries,
+  type TimedValue,
+  workRatio,
+} from './heatpump.ts';
 export {
   ISG_BLOCKS,
   ISG_SOURCE,
@@ -164,3 +171,21 @@ export {
   UNIT_LABELS,
   viennaDaysIn,
 } from './tariff.ts';
+export {
+  compareRooms,
+  contactIsOpen,
+  contactLabel,
+  contactStateAt,
+  lightOn,
+  LOXONE_ANALOG_INTERVAL_MS,
+  LOXONE_KIND,
+  LOXONE_QUANTITY,
+  LOXONE_SOURCE,
+  type LoxoneKind,
+  type LoxoneMeasure,
+  type LoxoneMeterPlan,
+  type LoxoneStateLookup,
+  type LoxoneStateValue,
+  planLoxone,
+  unitFromFormat,
+} from './loxone.ts';

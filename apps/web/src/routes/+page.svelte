@@ -26,6 +26,16 @@
     <p class="muted">Energie &amp; Kosten auf einen Blick</p>
   </header>
 
+  {#if data.house && data.house.alerts.length > 0}
+    <section class="stack todos" aria-label="Hinweise aus dem Haus">
+      {#each data.house.alerts as alert (alert.slug)}
+        <a class="card todo link action" href={resolve('/haus')} data-testid="house-alert">
+          <span class="todo-title">{alert.text}</span>
+        </a>
+      {/each}
+    </section>
+  {/if}
+
   {#if data.todos.length > 0}
     <section class="stack todos" aria-label="Zu erledigen">
       {#each data.todos as todo (todo.quarter)}
@@ -122,6 +132,15 @@
         <span class="hint muted">noch keine Daten von der ISG</span>
       {/if}
     </a>
+    {#if data.house}
+      <a class="card tile link" href={resolve('/haus')} data-testid="tile-house">
+        <span class="label">Haus</span>
+        <span class="value">{data.house.lightsOn} / {data.house.lights}</span>
+        <span class="hint muted">
+          Lichter an{data.house.outdoor ? ` · außen ${data.house.outdoor}` : ''}
+        </span>
+      </a>
+    {/if}
   </section>
 </div>
 

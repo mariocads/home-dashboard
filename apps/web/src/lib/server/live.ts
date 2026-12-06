@@ -49,7 +49,7 @@ export interface DeviceStatus {
   checkedAt: string | null;
 }
 
-type Device = 'amis' | 'isg' | 'goe';
+type Device = 'amis' | 'isg' | 'goe' | 'loxone';
 
 /** Ursachen in Worten je Gerät; die erste passende Regel gewinnt. */
 const HINTS: Record<Device, [RegExp, string][]> = {
@@ -95,6 +95,24 @@ const HINTS: Record<Device, [RegExp, string][]> = {
     ],
     [/HTTP \d{3}/, 'Die Wallbox antwortet mit einem Fehler.'],
     [/GoePayloadError/, 'Die Antwort der Wallbox hat ein unerwartetes Format.'],
+  ],
+  loxone: [
+    [
+      /\(401\)/,
+      'Der Miniserver lehnt die Anmeldung ab. Benutzer und Passwort in der .env (LOXONE_USER, LOXONE_PASS) prüfen. Der Collector versucht es erst nach 15 Minuten wieder, damit der Benutzer nicht gesperrt wird.',
+    ],
+    [
+      /\(4003\)|gesperrt/,
+      'Der Miniserver hat den Benutzer nach Fehlversuchen gesperrt. Passwort prüfen; der Collector wartet 15 Minuten.',
+    ],
+    [
+      /\(403\)/,
+      'Dem Benutzer fehlt das Recht „Webseite/Apps“. In Loxone Config unter Berechtigungen ergänzen.',
+    ],
+    [
+      /nicht erreichbar|keine Antwort|keine Verbindung|getrennt|geschlossen|ECONN|EHOSTUNREACH|ETIMEDOUT|TimeoutError/,
+      'Der Miniserver antwortet nicht. Stimmt LOXONE_HOST in der .env, und ist der Miniserver im Netz?',
+    ],
   ],
 };
 
@@ -166,4 +184,11 @@ export async function getGoeInterval(db: Db): Promise<number> {
 export async function getGoeStatus(db: Db, now = new Date()): Promise<DeviceStatus> {
   const [row, intervalS] = await Promise.all([getAdapterStatus(db, 'goe'), getGoeInterval(db)]);
   return deviceStatus('goe', row, intervalS, now);
+}
+
+/** Der Loxone-Adapter meldet sich jede Minute, auch wenn sich keine Werte ändern. */
+export const LOXONE_STATUS_INTERVAL_S = 60;
+
+export async function getLoxoneStatus(db: Db, now = new Date()): Promise<DeviceStatus> {
+  return deviceStatus('loxone', await getAdapterStatus(db, 'loxone'), LOXONE_STATUS_INTERVAL_S, now);
 }

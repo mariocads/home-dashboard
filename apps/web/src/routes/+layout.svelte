@@ -16,6 +16,11 @@
       icon: 'M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3.3 2-5.6 3.5-7.5.2 2.3 1.2 3.6 2.6 3.9C12.6 7.6 11.4 5 12 2z',
     },
     {
+      href: '/haus',
+      label: 'Haus',
+      icon: 'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v6h6V5zm8 0v6h6V5zM5 13v6h6v-6zm8 0v6h6v-6z',
+    },
+    {
       href: '/kosten',
       label: 'Kosten',
       icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v2h2v2h-2v4h2v2h-2v2h-2v-2H9v-2h2v-4H9V9h2V7z',
@@ -23,6 +28,8 @@
     {
       href: '/einstellungen',
       label: 'Einstellungen',
+      // Sechs Reiter: am Handy ist „Einstellungen“ zu lang
+      short: 'Optionen',
       icon: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 4l-2.1-.6-.6-1.5 1-2-1.4-1.4-2 1-1.5-.6L13.8 3h-2l-.6 2.1-1.5.6-2-1L6.3 6.1l1 2-.6 1.5L4.6 10v2l2.1.6.6 1.5-1 2 1.4 1.4 2-1 1.5.6.6 2.1h2l.6-2.1 1.5-.6 2 1 1.4-1.4-1-2 .6-1.5L21 14z',
     },
   ] as const;
@@ -42,9 +49,15 @@
           href={resolve(tab.href)}
           class:active={isActive(tab.href)}
           aria-current={isActive(tab.href) ? 'page' : undefined}
+          aria-label={tab.label}
         >
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d={tab.icon} /></svg>
-          <span>{tab.label}</span>
+          {#if 'short' in tab}
+            <span class="long" aria-hidden="true">{tab.label}</span>
+            <span class="short" aria-hidden="true">{tab.short}</span>
+          {:else}
+            <span aria-hidden="true">{tab.label}</span>
+          {/if}
         </a>
       {/each}
     </nav>
@@ -69,7 +82,7 @@
     height: calc(var(--nav-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     background: color-mix(in srgb, var(--surface) 92%, transparent);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border);
@@ -84,10 +97,23 @@
     color: var(--text-muted);
     text-decoration: none;
     font-size: 0.72rem;
+    min-width: 0;
+  }
+
+  nav span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 2px;
   }
 
   nav svg {
     fill: currentColor;
+  }
+
+  nav .long {
+    display: none;
   }
 
   nav a.active {
@@ -113,6 +139,14 @@
       padding-top: 24px;
       border-top: 0;
       border-right: 1px solid var(--border);
+    }
+
+    nav .long {
+      display: inline;
+    }
+
+    nav .short {
+      display: none;
     }
 
     .shell main {

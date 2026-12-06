@@ -1,4 +1,4 @@
-import { latestReading, setSetting } from '@hd/db';
+import { latestByPrefix, latestReading, setSetting } from '@hd/db';
 import {
   AMIS_POLL_INTERVAL,
   CHARGE_REPORT_SETTINGS,
@@ -31,6 +31,7 @@ import {
   getGoeStatus,
   getIsgInterval,
   getIsgStatus,
+  getLoxoneStatus,
   getLivePower,
 } from '#lib/server/live.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -54,6 +55,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     chargeTexts,
     mailStatus,
     chargeTodos,
+    loxoneStatus,
+    loxoneLatest,
   ] = await Promise.all([
     listPasskeys(db, user.id),
     getAmisInterval(db),
@@ -68,6 +71,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     loadChargeTexts(db),
     getMailStatus(db),
     loadChargeTodos(db),
+    getLoxoneStatus(db),
+    latestByPrefix(db, 'loxone-', new Date(Date.now() - 3 * 86_400_000)),
   ]);
   return {
     amis: {
@@ -90,6 +95,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
       max: GOE_POLL_INTERVAL.max,
       lastValueAt: goeLast?.ts.toISOString() ?? null,
       status: goeStatus,
+    },
+    loxone: {
+      status: loxoneStatus,
+      lastValueAt: loxoneLatest.length
+        ? new Date(Math.max(...loxoneLatest.map((r) => r.ts.getTime()))).toISOString()
+        : null,
+      values: loxoneLatest.length,
     },
     chargeReport: {
       texts: chargeTexts,

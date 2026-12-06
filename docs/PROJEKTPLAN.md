@@ -36,7 +36,7 @@ Eine zentrale Datenerfassung für das Zweiparteienhaus soll Strom, Wärmepumpe, 
  ┌──────────────┐  HTTP   │      │            │   └── Modbus TCP ── Stiebel ISG (WPM)                 │
  │ go-e Gemini  │─────────┼──────┼────────────┘                                                       │
  └──────────────┘         │  wmbusmeters ◀── USB-wM-Bus-Stick ◀── Funk ── 4× Techem Vario 4           │
-                          │  (später: Loxone Miniserver, Rehau)                                       │
+                          │  collector ── WebSocket ── Loxone Miniserver (nur lesend); später Rehau   │
  NetzOÖ-Portal ──CSV──────┼──▶ Upload in web ──▶ timescaledb                                          │
                           └───────────────────────────────────────────────────────────────────────────┘
 ```
@@ -206,7 +206,7 @@ Blockiert durch die offenen Punkte O1 bis O3.
 ### Phase 4: Loxone und Rehau
 
 - Zuerst Modelle und Schnittstellen klären (O5)
-- Loxone Miniserver über die WebSocket-API mit einem eigenen Benutzer, der nur Leserechte hat
+- Loxone Miniserver über die WebSocket-API mit einem eigenen Benutzer, der nur Leserechte hat. **Der Collector-Adapter `loxone` erfasst Beschattung, Fenster, Tür- und Fensterkontakte, Lichter und die Wetterstation der eigenen Wohnung mit Verlauf. Die Ansicht „Haus“ zeigt Räume, Wetter und Temperaturverlauf, die Übersicht offene Türen und Fenster.** Loxone steuert kein Raumklima; Raumtemperaturen kommen deshalb aus Rehau.
 - Rehau: Raumtemperaturen, Sollwerte und Ventilstellungen je nach verfügbarer Schnittstelle (lokale API, Modbus oder KNX)
 - Raumklima-Ansicht pro Geschoss
 
@@ -224,7 +224,7 @@ Blockiert durch die offenen Punkte O1 bis O3.
 | O2     | Wie wird Warmwasser aufgeteilt? (Fixer Schlüssel, Warmwasserzähler oder wie die Heizung)                                                                                                     | Phase 2   | Mario        |
 | O3     | Schaltet der Installateur bzw. Techem den Funk der Techem-Zähler frei, und gibt es die AES-Schlüssel?                                                                                        | Phase 2   | Installateur |
 | O4     | Wie werden die Fixkosten (Grundpauschale, Messentgelt, Leistungspauschale) aufgeteilt?                                                                                                       | Phase 2   | Mario        |
-| O5     | Welche Modelle sind verbaut? (Loxone Miniserver Gen1/Gen2/Go, Rehau Nea Smart 1/2.0, Zusatzmodule)                                                                                           | Phase 4   | Mario        |
+| O5     | Welche Modelle sind verbaut? **Loxone geklärt 06.12.2026: Miniserver Gen 2, Firmware 17.3, ohne Raumklima.** Offen: Rehau (Nea Smart 1/2.0, Schnittstelle)                                   | Phase 4   | Mario        |
 | ~~O6~~ | ~~Ist Modbus TCP an der ISG freigeschaltet?~~ **Geklärt 20.11.2026: ja, Port 502 offen, Registerliste in [WAERMEPUMPE.md](WAERMEPUMPE.md).**                                                 | –         | –            |
 | ~~O7~~ | ~~Lädt nur Partei A an der Wallbox?~~ **Geklärt 18.11.2026: ja, nur Partei A.**                                                                                                              | –         | –            |
 | O8     | Liegt der Hostname `home-server.fritz.box` fest? Er bestimmt die Passkey-Domain.                                                                                                             | Phase 0   | Mario        |

@@ -154,6 +154,30 @@ Einmalig einrichten:
 
 Ein Quartal, das nicht eingereicht wird, lässt sich **überspringen**. Die verschickte Mail liegt bei Gmail im Ordner „Gesendet“.
 
+### Haus: Loxone Miniserver
+
+Der Collector hält eine dauerhafte WebSocket-Verbindung zum Miniserver (Gen 2) und meldet sich mit einem eigenen Benutzer als App an. Er liest nur und schaltet nichts. Gespeichert werden Beschattung (Position, Lamellen, Automatik), Fenster, Tür- und Fensterkontakte, Lichter (an/aus) und Info-Bausteine wie die Wetterstation. Zustände speichert er bei jeder Änderung, analoge Werte höchstens alle 5 Minuten und unveränderte Werte einmal täglich. Das Passwort steht nur in der `.env`. Den Token hält der Collector im Speicher und löscht ihn beim Beenden am Miniserver.
+
+1. In Loxone Config mit dem Miniserver verbinden und das Programm **Aus dem Miniserver laden**.
+2. **Benutzerverwaltung:** eine eigene Gruppe mit nur dem Recht **Webseite/Apps** anlegen (kein Config, kein FTP, kein Admin) und darin den Benutzer `dashboard` mit eigenem Passwort.
+3. Dem Benutzer nur die eigenen Räume freigeben; Alarmanlage und Codetaster **verweigern**. Offene Türen und Fenster kommen trotzdem über den Fenster-Monitor.
+4. In den Miniserver speichern.
+5. Optional vom Laptop prüfen, was der Benutzer sieht (fragt das Passwort verdeckt ab und schreibt eine Übersicht nach `prep/loxone/`, nie ins Repo):
+   ```bash
+   node apps/collector/src/loxone/probe.ts --host <IP des Miniservers> --user dashboard
+   ```
+   Die Übersicht warnt, wenn der Benutzer mehr Rechte als Webseite/Apps hat.
+6. In `/opt/stacks/home-dashboard/.env` eintragen und `./deploy.sh` ausführen:
+   ```bash
+   LOXONE_HOST=<IP des Miniservers>
+   LOXONE_USER=dashboard
+   LOXONE_PASS=<Passwort>
+   ```
+   Ohne `LOXONE_HOST` oder `LOXONE_PASS` ist der Adapter aus.
+7. **Einstellungen → Loxone** zeigt „Online“, die Ansicht **Haus** Räume, Wetter und offene Türen und Fenster.
+
+Lehnt der Miniserver die Anmeldung ab, wartet der Collector 15 Minuten bis zum nächsten Versuch, damit der Benutzer nicht gesperrt wird. Wurden Räume oder Bausteine in Loxone Config geändert, übernimmt der Collector die neue Struktur bei der nächsten Verbindung (z. B. nach `docker compose restart collector`).
+
 ### Tarife übernehmen
 
 Preise, Teilzahlungen und Rechnungen liegen nur in der Datenbank und in einer lokalen JSON-Datei (z. B. `prep/seed/tarife.json`), nie im Repo.
@@ -235,11 +259,11 @@ cd /opt/stacks/home-dashboard
 
 Zum Beispiel vom Raspberry Pi auf den ThinkCentre. Mitgenommen werden drei Dinge:
 
-| Was                         | Warum                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------- |
-| Datenbank-Dump              | Messwerte, Tarife, Passkeys, Einstellungen                                                  |
-| `.env`                      | Datenbank-Passwort, Hostname, Adressen von AMIS-Leser, ISG und Wallbox, TimescaleDB-Version |
-| Caddy-Volume (`caddy_data`) | Die interne Zertifizierungsstelle: Das Root-Zertifikat auf Handy und Laptop bleibt gültig   |
+| Was                         | Warum                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Datenbank-Dump              | Messwerte, Tarife, Passkeys, Einstellungen                                                                   |
+| `.env`                      | Datenbank-Passwort, Hostname, Adressen von AMIS-Leser, ISG, Wallbox und Loxone, Zugänge, TimescaleDB-Version |
+| Caddy-Volume (`caddy_data`) | Die interne Zertifizierungsstelle: Das Root-Zertifikat auf Handy und Laptop bleibt gültig                    |
 
 Weil der Hostname `home-server.fritz.box` gleich bleibt, funktionieren die Passkeys weiter. Die Images holt der neue Server selbst passend zu seiner Architektur aus GHCR. Der Umzug dauert etwa 15 Minuten. In dieser Zeit fehlen die Live-Werte des AMIS-Lesers; die Viertelstundenwerte lassen sich später aus dem NetzOÖ-Export nachladen.
 
@@ -282,16 +306,20 @@ rm caddy_data.tgz                            # enthält den privaten Schlüssel 
 
 ## 9. Fehlersuche
 
-| Symptom                                      | Prüfen                                                                                          |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `home-server.fritz.box` nicht erreichbar     | `docker compose -f /opt/stacks/infra/compose.yml logs caddy`, Gerätename in der FRITZ!Box       |
-| Zertifikatswarnung                           | Root-Zertifikat installiert? Unter iOS zusätzlich „vollständig vertrauen“ aktiviert?            |
-| „Dieser Browser unterstützt keine Passkeys“  | Die Seite läuft nicht über vertrauenswürdiges HTTPS, siehe Root-Zertifikat                      |
-| web nicht healthy                            | `docker compose logs web`, `docker compose ps`                                                  |
-| Kachel „Leistung jetzt“ zeigt „veraltet“     | **Einstellungen → AMIS-Leser** zeigt Zustand und Ursache; sonst `docker compose logs collector` |
-| collector meldet `ENOTFOUND` beim AMIS-Leser | Name löst im Container nicht auf: in `.env` `AMIS_URL=http://<feste IP>/rest` setzen            |
-| Wärmepumpe „Offline“ mit `ECONNREFUSED`      | Modbus TCP an der ISG nicht aktiv; in der SERVICEWELT unter **Diagnose → System → ISG** prüfen  |
-| Wallbox „Offline“ mit `HTTP 404`             | Lokale HTTP API v2 in der go-e-App aktivieren                                                   |
-| Lade-Aufstellung: `Invalid login (SMTP 535)` | App-Passwort falsch oder widerrufen; neu anlegen, in `.env` `SMTP_PASS` setzen, `./deploy.sh`   |
-| Lade-Aufstellung: `go-e-Cloud: HTTP …`       | Cloud der Wallbox nicht erreichbar oder Wallbox offline; später **Neu laden**                   |
-| Wärmepumpe „Offline“ mit `ENOTFOUND`         | in `.env` `ISG_HOST=<feste IP>` setzen                                                          |
+| Symptom                                           | Prüfen                                                                                                                       |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `home-server.fritz.box` nicht erreichbar          | `docker compose -f /opt/stacks/infra/compose.yml logs caddy`, Gerätename in der FRITZ!Box                                    |
+| Zertifikatswarnung                                | Root-Zertifikat installiert? Unter iOS zusätzlich „vollständig vertrauen“ aktiviert?                                         |
+| „Dieser Browser unterstützt keine Passkeys“       | Die Seite läuft nicht über vertrauenswürdiges HTTPS, siehe Root-Zertifikat                                                   |
+| web nicht healthy                                 | `docker compose logs web`, `docker compose ps`                                                                               |
+| Kachel „Leistung jetzt“ zeigt „veraltet“          | **Einstellungen → AMIS-Leser** zeigt Zustand und Ursache; sonst `docker compose logs collector`                              |
+| collector meldet `ENOTFOUND` beim AMIS-Leser      | Name löst im Container nicht auf: in `.env` `AMIS_URL=http://<feste IP>/rest` setzen                                         |
+| Wärmepumpe „Offline“ mit `ECONNREFUSED`           | Modbus TCP an der ISG nicht aktiv; in der SERVICEWELT unter **Diagnose → System → ISG** prüfen                               |
+| Wallbox „Offline“ mit `HTTP 404`                  | Lokale HTTP API v2 in der go-e-App aktivieren                                                                                |
+| Lade-Aufstellung: `Invalid login (SMTP 535)`      | App-Passwort falsch oder widerrufen; neu anlegen, in `.env` `SMTP_PASS` setzen, `./deploy.sh`                                |
+| Lade-Aufstellung: `go-e-Cloud: HTTP …`            | Cloud der Wallbox nicht erreichbar oder Wallbox offline; später **Neu laden**                                                |
+| Wärmepumpe „Offline“ mit `ENOTFOUND`              | in `.env` `ISG_HOST=<feste IP>` setzen                                                                                       |
+| Loxone „Offline“ mit `(401)`                      | Benutzer oder Passwort falsch: `LOXONE_USER`/`LOXONE_PASS` in `.env` prüfen, `./deploy.sh`; nächster Versuch nach 15 Minuten |
+| Loxone „Offline“ mit `(4003)`                     | Miniserver sperrt nach Fehlversuchen; Passwort korrigieren und die Sperre abwarten                                           |
+| Loxone „Offline“, „nicht erreichbar“              | `LOXONE_HOST` prüfen, feste IP des Miniservers in der FRITZ!Box                                                              |
+| Ansicht Haus zeigt einen Raum oder Baustein nicht | Recht des Benutzers `dashboard` auf den Raum in Loxone Config, dann `docker compose restart collector`                       |

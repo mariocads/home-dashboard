@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, like, lt, sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import {
   adapterStatus,
@@ -31,6 +31,8 @@ export interface MeterDefinition {
   kind: string;
   unit: string;
   party?: string | null;
+  room?: string | null;
+  category?: string | null;
 }
 
 /** Legt die Messstelle an, falls sie fehlt, und liefert ihre ID. */
@@ -41,6 +43,61 @@ export async function ensureMeter(db: Db, def: MeterDefinition): Promise<number>
     .onConflictDoNothing({ target: meters.slug });
   const [row] = await db.select({ id: meters.id }).from(meters).where(eq(meters.slug, def.slug));
   return row!.id;
+}
+
+/**
+ * Legt die Messstelle an oder übernimmt Name, Art, Einheit, Raum und Kategorie (z. B. nach einer
+ * Umbenennung in Loxone Config). Liefert die ID.
+ */
+export async function syncMeter(db: Db, def: MeterDefinition): Promise<number> {
+  const set = {
+    name: def.name,
+    kind: def.kind,
+    unit: def.unit,
+    room: def.room ?? null,
+    category: def.category ?? null,
+  };
+  const [row] = await db
+    .insert(meters)
+    .values({ ...def, ...set, party: def.party ?? null })
+    .onConflictDoUpdate({ target: meters.slug, set })
+    .returning({ id: meters.id });
+  return row!.id;
+}
+
+export type MeterRow = typeof meters.$inferSelect;
+
+/** LIKE-Muster für einen Präfix; %, _ und \ im Präfix gelten wörtlich. */
+function likePrefix(prefix: string): string {
+  return `${prefix.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+}
+
+/** Messstellen, deren Slug mit prefix beginnt (z. B. "loxone-"). */
+export async function listMetersByPrefix(db: Db, prefix: string): Promise<MeterRow[]> {
+  return db
+    .select()
+    .from(meters)
+    .where(like(meters.slug, likePrefix(prefix)))
+    .orderBy(meters.id);
+}
+
+/** Jüngster Wert je Messstelle und Größe ab since, für alle Messstellen mit dem Slug-Präfix. */
+export async function latestByPrefix(
+  db: Db,
+  prefix: string,
+  since: Date,
+): Promise<{ meterId: number; quantity: string; ts: Date; value: number }[]> {
+  return db
+    .selectDistinctOn([readings.meterId, readings.quantity], {
+      meterId: readings.meterId,
+      quantity: readings.quantity,
+      ts: readings.ts,
+      value: readings.value,
+    })
+    .from(readings)
+    .innerJoin(meters, eq(meters.id, readings.meterId))
+    .where(and(like(meters.slug, likePrefix(prefix)), gte(readings.ts, since)))
+    .orderBy(readings.meterId, readings.quantity, desc(readings.ts));
 }
 
 export interface NewReading {

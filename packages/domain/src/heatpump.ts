@@ -12,6 +12,32 @@ export interface LinePoint {
 }
 
 /**
+ * Verlauf aus Werten, die nur bei Änderung gespeichert werden: Jeder Schritt im Bereich [from, to)
+ * zeigt den zuletzt gültigen Wert (before = Wert vor from). Ab until (z. B. jetzt) null.
+ */
+export function stepSeries(
+  points: readonly TimedValue[],
+  before: TimedValue | null,
+  from: Date,
+  to: Date,
+  stepMs: number,
+  until: Date = to,
+): LinePoint[] {
+  const start = from.getTime();
+  const n = Math.max(0, Math.ceil((to.getTime() - start) / stepMs));
+  const sorted = [...points].sort((a, b) => a.ts.getTime() - b.ts.getTime());
+  const out: LinePoint[] = [];
+  let current = before?.value ?? null;
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const t = start + i * stepMs;
+    while (j < sorted.length && sorted[j]!.ts.getTime() <= t) current = sorted[j++]!.value;
+    out.push({ t, v: t < until.getTime() ? current : null });
+  }
+  return out;
+}
+
+/**
  * Mittelwerte je Zeitschritt im Bereich [from, to). Schritte ohne Werte ergeben null.
  * Zeitstempel ist der Beginn des Schritts.
  */

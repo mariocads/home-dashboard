@@ -37,6 +37,13 @@ if (charge.status !== 0) {
   process.exit(1);
 }
 
+// Erfundene Loxone-Werte für /haus
+const loxone = spawnSync(process.execPath, ['e2e/seed-loxone.ts'], { encoding: 'utf8', env: process.env });
+if (loxone.status !== 0) {
+  console.error(loxone.stderr);
+  process.exit(1);
+}
+
 // Uploads (NetzOÖ-Export) sind größer als das Standardlimit von adapter-node (512 KB).
 process.env.BODY_SIZE_LIMIT ??= '25M';
 await import('../build/index.js');

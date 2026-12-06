@@ -193,6 +193,42 @@ test('Ersteinrichtung, Login, Logout und Recovery-Code (Mobile)', async ({ page,
   await expect(page.getByTestId('wp-day')).toHaveText('Heute');
   await nav.getByRole('link', { name: 'Übersicht' }).click();
 
+  // Haus (erfundene Werte aus e2e/seed-loxone.ts): Hinweis, Kachel, Räume, Wetter, Temperaturverlauf
+  await expect(page.getByTestId('house-alert')).toHaveText('Terrassentür (Wohnzimmer) offen');
+  await expect(page.getByTestId('tile-house')).toContainText('1 / 2');
+  await expect(page.getByTestId('tile-house')).toContainText('außen 2,5 °C');
+  await nav.getByRole('link', { name: 'Haus' }).click();
+  await expect(page.getByRole('heading', { name: 'Haus', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('house-alerts')).toContainText('Terrassentür (Wohnzimmer) offen');
+  await expect(page.getByTestId('house-room')).toHaveCount(3);
+  await expect(page.getByTestId('house-room').filter({ hasText: 'Wohnzimmer' })).toContainText(
+    'unten · Lamellen 40 %',
+  );
+  await expect(page.getByTestId('house-sensor').filter({ hasText: 'Außentemperatur' })).toContainText(
+    '2,5 °C',
+  );
+  await expect(page.getByTestId('house-sensor').filter({ hasText: 'Windwarnung' })).toContainText('nein');
+  await expect(page.getByTestId('house-temp-chart')).toBeVisible();
+  // Alle sechs Reiter passen nebeneinander, ohne dass die Seite seitlich scrollt
+  await expect(nav.getByRole('link')).toHaveCount(6);
+  const clipped = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('nav[aria-label="Hauptnavigation"] span')]
+        .filter((s) => s instanceof HTMLElement && s.offsetParent !== null)
+        .filter((s) => s.scrollWidth > s.clientWidth)
+        .map((s) => s.textContent),
+    );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await clipped()).toEqual([]);
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: viewport.height });
+  expect(await clipped()).toEqual([]);
+  await page.setViewportSize(viewport);
+  if (process.env.E2E_SCREENSHOTS) {
+    await page.screenshot({ path: `${process.env.E2E_SCREENSHOTS}/haus.png`, fullPage: true });
+  }
+  await nav.getByRole('link', { name: 'Übersicht' }).click();
+
   // Lade-Aufstellung (erfundene Werte aus e2e/seed-charge-report.ts): Todo, Prüfung, Empfänger per Seed, Freigabe
   const todo = page.getByTestId('todo-charge-report');
   await expect(todo).toContainText('Lade-Aufstellung Q3 2026');

@@ -123,6 +123,10 @@ export const meters = pgTable('meters', {
   unit: text('unit').notNull(),
   /** Zugeordnete Partei (null = gemeinsam). */
   party: text('party'),
+  /** Raum, z. B. aus der Loxone-Struktur (null = keiner) */
+  room: text('room'),
+  /** Kategorie, z. B. aus der Loxone-Struktur (null = keine) */
+  category: text('category'),
   createdAt: createdAt(),
 });
 

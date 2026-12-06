@@ -43,6 +43,13 @@
       "when": 1795263233936,
       "tag": "0005_charge_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796563488010,
+      "tag": "0006_meter_room",
+      "breakpoints": true
     }
   ]
 }

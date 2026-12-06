@@ -158,6 +158,42 @@
     saved: !!form && 'goeSaved' in form,
   })}
 
+  <details class="card section">
+    <summary>
+      <h2>Loxone</h2>
+      <span class="status" data-testid="loxone-status" data-state={data.loxone.status.state}>
+        <span class="dot {data.loxone.status.state}" aria-hidden="true"></span>
+        {STATE_LABELS[data.loxone.status.state]}
+      </span>
+    </summary>
+    <div class="body stack">
+      {#if data.loxone.status.hint}<p class="small">{data.loxone.status.hint}</p>{/if}
+      <dl class="facts small">
+        {#if data.loxone.status.target}
+          <dt>Adresse</dt>
+          <dd>{data.loxone.status.target}</dd>
+        {/if}
+        {#if data.loxone.status.checkedAt}
+          <dt>Letzte Rückmeldung</dt>
+          <dd>{fmtTime.format(new Date(data.loxone.status.checkedAt))}</dd>
+        {/if}
+        <dt>Letzter Messwert</dt>
+        <dd>
+          {data.loxone.lastValueAt ? fmtTime.format(new Date(data.loxone.lastValueAt)) : 'noch keiner'}
+        </dd>
+        {#if data.loxone.status.error}
+          <dt>Meldung</dt>
+          <dd><code>{data.loxone.status.error}</code></dd>
+        {/if}
+      </dl>
+      <p class="muted small">
+        Dauerhafte Verbindung mit dem Benutzer aus LOXONE_USER (nur lesend). Werte kommen bei jeder Änderung,
+        ein Abfrageintervall gibt es nicht. Welche Bausteine gelesen werden, bestimmen die Rechte dieses
+        Benutzers in Loxone Config.
+      </p>
+    </div>
+  </details>
+
   <details class="card section" open={chargeOpen}>
     <summary>
       <h2>Lade-Aufstellung</h2>

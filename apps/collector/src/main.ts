@@ -3,6 +3,7 @@ import { type Adapter, createLogger } from './adapter.ts';
 import { createAmisAdapter, DEFAULT_AMIS_URL } from './adapters/amis.ts';
 import { createGoeAdapter } from './adapters/goe.ts';
 import { createIsgAdapter, DEFAULT_ISG_HOST } from './adapters/isg.ts';
+import { createLoxoneAdapter } from './adapters/loxone.ts';
 import { createChargeReportJob, mailConfigFromEnv } from './charge-report.ts';
 import { buildHealthReport, createHealthServer } from './health.ts';
 
@@ -35,6 +36,19 @@ if (isgHost) adapters.push(createIsgAdapter({ host: isgHost }));
 // Seriennummer und gehört deshalb nicht als Standard ins Repo.
 const goeHost = process.env.GOE_HOST;
 if (goeHost) adapters.push(createGoeAdapter({ host: goeHost }));
+
+// Loxone Miniserver (WebSocket, nur lesend) mit eigenem Benutzer. Ohne LOXONE_HOST oder LOXONE_PASS aus.
+const loxoneHost = process.env.LOXONE_HOST;
+const loxonePass = process.env.LOXONE_PASS;
+if (loxoneHost && loxonePass) {
+  adapters.push(
+    createLoxoneAdapter({
+      host: loxoneHost,
+      user: process.env.LOXONE_USER || 'dashboard',
+      password: loxonePass,
+    }),
+  );
+}
 
 // Lade-Aufstellung: holt zum Quartalsende den go-e-Export und verschickt ihn nach Freigabe in der App.
 // Mailversand über SMTP (Standard Gmail mit App-Passwort); ohne SMTP_USER/SMTP_PASS aus.
