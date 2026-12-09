@@ -14,9 +14,9 @@
     "migrate": "node src/migrate-cli.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.5.16",
+    "@electric-sql/pglite": "^0.6.1",
     "drizzle-orm": "^0.45.4",
-    "postgres": "^4.1.1"
+    "postgres": "^4.2.0"
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.11"
