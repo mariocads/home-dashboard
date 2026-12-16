@@ -20,19 +20,19 @@
   "dependencies": {
     "@hd/db": "workspace:*",
     "@hd/domain": "workspace:*",
-    "@electric-sql/pglite": "^0.5.16",
-    "postgres": "^4.1.1",
-    "@simplewebauthn/server": "^14.1.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "postgres": "^4.3.0",
+    "@simplewebauthn/server": "^14.2.0",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@simplewebauthn/browser": "^14.0.0",
-    "@sveltejs/adapter-node": "^6.0.4",
-    "@sveltejs/kit": "^3.3.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "svelte": "^5.58.0",
-    "svelte-check": "^4.7.8",
-    "vite": "^8.3.8"
+    "@playwright/test": "^1.66.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@sveltejs/adapter-node": "^6.0.7",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "vite": "^8.4.2"
   }
 }
